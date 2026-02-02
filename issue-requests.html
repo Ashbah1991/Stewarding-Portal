@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Issue Requests - Villa Haven Stewarding System Portal</title>
+    <meta name="theme-color" content="#001f3f">
+    <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/x-icon" href="favicon.ico?v=29">
+  <link rel="icon" type="image/png" href="favicon.png?v=29">
+  <link rel="apple-touch-icon" href="favicon.png?v=29">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <link rel="stylesheet" href="styles/main.css">
+    <link rel="stylesheet" href="styles/components.css">
+    <link rel="stylesheet" href="styles/animations.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Dancing+Script:wght@600;700&display=swap" rel="stylesheet">
+</head>
+<body data-page="issue-requests">
+    <div id="app-header"></div>
+    <div id="app-nav"></div>
+    <div id="app-footer"></div>
+
+    <main class="app-content">
+        <div class="section-header">
+            <h2>Issue Requests</h2>
+            <button class="btn btn-primary" onclick="showNewRequestModal()">+ New Request</button>
+        </div>
+        <div class="tabs">
+            <button class="tab-btn active" onclick="showRequestTab('all')">All Requests</button>
+            <button class="tab-btn" onclick="showRequestTab('pending')">Pending</button>
+            <button class="tab-btn" onclick="showRequestTab('approved')">Approved</button>
+            <button class="tab-btn admin-only" onclick="showRequestTab('approvals')" id="tab-approvals">Approvals</button>
+        </div>
+        <div class="table-container">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Request ID</th>
+                        <th>Date</th>
+                        <th>Requested By</th>
+                        <th>Cost Center</th>
+                        <th>Items</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="requests-table-body"></tbody>
+            </table>
+        </div>
+    </main>
+
+    <!-- Issue Request Modal -->
+    <div id="request-modal" class="modal">
+        <div class="modal-content large">
+            <div class="modal-header">
+                <h2>New Issue Request</h2>
+                <button class="modal-close" onclick="closeModal('request-modal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="request-form">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>From *</label>
+                            <input type="text" id="request-from-display" value="Stewarding Store (Main)" readonly style="background:#f5f5f5;">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="request-cost-center">To Cost Center *</label>
+                            <select id="request-cost-center" required>
+                                <option value="">Select Cost Center</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="request-date">Request Date *</label>
+                            <input type="date" id="request-date" required>
+                        </div>
+                    </div>
+                    <div class="request-items-section">
+                        <h3>Requested Items</h3>
+                        <div id="request-items-list"></div>
+                        <button type="button" class="btn btn-secondary" onclick="addRequestItem()">+ Add Item</button>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('request-modal')">Cancel</button>
+                <button class="btn btn-primary" onclick="saveRequest()">Submit Request</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Request Slip Modal -->
+    <div id="request-slip-modal" class="modal">
+        <div class="modal-content large">
+            <div class="modal-header">
+                <h2>Issue Request Slip</h2>
+                <button class="modal-close" onclick="closeModal('request-slip-modal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div id="request-slip" style="background:#fff;border:1px dashed rgba(0,0,0,0.18);border-radius:12px;padding:16px;">
+                    <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+                        <div>
+                            <div style="font-weight:800;color:#001f3f;">Villa Haven</div>
+                            <div style="font-size:12px;color:#555;">Stewarding Stock Portal (V,0.5)</div>
+                        </div>
+                        <div style="text-align:right;">
+                            <div id="slip-request-no" style="font-weight:800;"></div>
+                            <div id="slip-date" style="font-size:12px;color:#555;"></div>
+                        </div>
+                    </div>
+                    <hr style="margin:12px 0;border:none;border-top:1px solid rgba(0,0,0,0.08);">
+                    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;">
+                        <div><b>From:</b> Stewarding Store (Main)</div>
+                        <div><b>To Cost Center:</b> <span id="slip-to-cc"></span></div>
+                        <div><b>Requested By:</b> <span id="slip-by"></span></div>
+                        <div><b>Status:</b> <span id="slip-status"></span></div>
+                    </div>
+                    <div style="margin-top:12px;">
+                        <div style="font-weight:700;margin-bottom:8px;">Items</div>
+                        <div class="table-container" style="box-shadow:none;">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Image</th>
+                                        <th>Item</th>
+                                        <th>Qty</th>
+                                        <th>Unit</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="slip-items"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div style="margin-top:12px;font-size:12px;color:#555;">
+                        Created by Ashbah (Chief Steward Plus Safety &amp; Hygiene Manager)
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('request-slip-modal')">Close</button>
+                <button class="btn btn-primary" onclick="printRequestSlip()">Print / Save PDF</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/data.js"></script>
+    <script src="js/pwa.js"></script>
+    <script src="js/notify.js"></script>
+    <script src="js/layout.js"></script>
+    <script src="js/include-partials.js"></script>
+    <script src="js/print.js"></script>
+    <script src="js/requests.js"></script>
+    <script src="js/app.js"></script>
+    <script>window.pageInit = function(){ loadIssueRequests(); };</script>
+</body>
+</html>

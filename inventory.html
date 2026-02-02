@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Main Inventory - Villa Haven Stewarding System Portal</title>
+    <meta name="theme-color" content="#001f3f">
+    <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/x-icon" href="favicon.ico?v=29">
+  <link rel="icon" type="image/png" href="favicon.png?v=29">
+  <link rel="apple-touch-icon" href="favicon.png?v=29">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <link rel="stylesheet" href="styles/main.css">
+    <link rel="stylesheet" href="styles/components.css">
+    <link rel="stylesheet" href="styles/animations.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Dancing+Script:wght@600;700&display=swap" rel="stylesheet">
+</head>
+<body data-page="inventory">
+    <div id="app-header"></div>
+    <div id="app-nav"></div>
+    <div id="app-footer"></div>
+
+    <main class="app-content">
+        <div class="section-header">
+            <h2>Main Inventory</h2>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                <button class="btn btn-secondary" onclick="printInventory()">Print / Save PDF</button>
+                <button class="btn btn-secondary" onclick="openCategoryModal()">⚙️ Categories</button>
+                <button class="btn btn-primary" onclick="showAddItemModal()">+ Add New Item</button>
+            </div>
+        </div>
+        <div class="search-filter-bar">
+            <input type="text" id="inventory-search" class="search-input" placeholder="Search items..." onkeyup="filterInventory()">
+            <select id="inventory-filter" class="filter-select" onchange="filterInventory()">
+                <!-- populated by JS -->
+            </select>
+        </div>
+        <div class="table-container">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Image</th>
+                        <th>Item Code</th>
+                        <th>Item Name</th>
+                        <th>Category</th>
+                        <th>Current Stock</th>
+                        <th>Unit</th>
+                        <th>Min Stock Level</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="inventory-table-body"></tbody>
+            </table>
+        </div>
+    </main>
+
+    <!-- Add/Edit Item Modal -->
+    <div id="item-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="item-modal-title">Add New Item</h2>
+                <button class="modal-close" onclick="closeModal('item-modal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="item-form">
+                    <input type="hidden" id="item-id">
+                    <div class="form-group">
+                        <label for="item-image">Item Picture</label>
+                        <input type="file" id="item-image" accept="image/*">
+                        <div id="item-image-preview" style="margin-top:10px;display:none;">
+                            <img id="item-image-preview-img" src="" alt="Preview" style="max-width:140px;max-height:140px;border-radius:10px;border:2px solid #eee;">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="item-code">Item Code *</label>
+                        <input type="text" id="item-code" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="item-name">Item Name *</label>
+                        <input type="text" id="item-name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="item-category">Category *</label>
+                        <select id="item-category" required>
+                            <!-- populated by JS -->
+                        </select>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="item-stock">Current Stock *</label>
+                            <input type="number" id="item-stock" min="0" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="item-unit">Unit *</label>
+                            <select id="item-unit" required>
+                                <option value="pcs">Pieces</option>
+                                <option value="sets">Sets</option>
+                                <option value="boxes">Boxes</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="item-min-stock">Minimum Stock Level *</label>
+                        <input type="number" id="item-min-stock" min="0" required>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('item-modal')">Cancel</button>
+                <button class="btn btn-primary" onclick="saveItem()">Save Item</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Image View Modal -->
+    <div id="image-view-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Item Picture</h2>
+                <button class="modal-close" onclick="closeModal('image-view-modal')">&times;</button>
+            </div>
+            <div class="modal-body" style="text-align:center;">
+                <img id="image-view-img" src="" alt="Item" style="max-width:100%;border-radius:12px;">
+            </div>
+        </div>
+    </div>
+
+    <!-- Category Manager (Admin Only) -->
+    <div id="category-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Inventory Categories</h2>
+                <button class="modal-close" onclick="closeModal('category-modal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+                    <input id="category-new-name" class="search-input" placeholder="New category name (example: Chemicals)">
+                    <button class="btn btn-primary" onclick="addCategoryUi()">Add</button>
+                </div>
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Category</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="category-table-body"></tbody>
+                    </table>
+                </div>
+                <div style="margin-top:10px;color:rgba(255,255,255,0.72);font-size:12px;">
+                    Only Admin can create/delete categories.
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('category-modal')">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/data.js"></script>
+    <script src="js/pwa.js"></script>
+    <script src="js/notify.js"></script>
+    <script src="js/layout.js"></script>
+    <script src="js/include-partials.js"></script>
+    <script src="js/print.js"></script>
+    <script src="js/inventory.js"></script>
+    <script src="js/app.js"></script>
+    <script>window.pageInit = function(){ loadInventory(); };</script>
+</body>
+</html>

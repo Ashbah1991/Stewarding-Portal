@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Profile - Stewarding System.VH</title>
+  <meta name="theme-color" content="#001f3f">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/x-icon" href="favicon.ico?v=29">
+  <link rel="icon" type="image/png" href="favicon.png?v=29">
+  <link rel="apple-touch-icon" href="favicon.png?v=29">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <link rel="stylesheet" href="styles/main.css">
+  <link rel="stylesheet" href="styles/components.css">
+  <link rel="stylesheet" href="styles/animations.css">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Dancing+Script:wght@600;700&display=swap" rel="stylesheet">
+</head>
+<body data-page="profile">
+  <div id="app-header"></div>
+  <div id="app-nav"></div>
+  <div id="app-footer"></div>
+
+  <main class="app-content">
+    <div class="section-header">
+      <div>
+        <h2>My Profile</h2>
+        <p>Outlook-style profile card</p>
+      </div>
+    </div>
+
+    <div class="charts-grid" style="grid-template-columns: 0.9fr 1.1fr;">
+      <div class="chart-card">
+        <h3>Profile Photo</h3>
+        <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap;">
+          <div id="profile-avatar" class="user-avatar" style="width:86px;height:86px;border-radius:18px;"></div>
+          <div style="flex:1;min-width:220px;">
+            <div style="font-weight:900;color:var(--silver);" id="profile-name">—</div>
+            <div style="font-size:12px;color:rgba(255,255,255,0.72);" id="profile-title">—</div>
+            <div style="font-size:12px;color:rgba(255,255,255,0.72);" id="profile-email">—</div>
+          </div>
+        </div>
+        <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap;">
+          <input id="profile-photo-input" type="file" accept="image/*" class="filter-select" />
+          <button class="btn btn-primary" onclick="saveProfilePhoto()">Upload Photo</button>
+          <button class="btn btn-secondary" onclick="removeProfilePhoto()">Remove</button>
+        </div>
+        <div style="margin-top:10px;font-size:12px;color:rgba(255,255,255,0.70);">
+          Photo syncs across devices when Cloud Sync is enabled.
+        </div>
+      </div>
+
+      <div class="chart-card">
+        <h3>Account</h3>
+        <div class="table-container">
+          <table class="data-table">
+            <tbody>
+              <tr><th style="width:160px;">Username</th><td id="profile-username">—</td></tr>
+              <tr><th>Role</th><td id="profile-role">—</td></tr>
+              <tr><th>Status</th><td id="profile-status">—</td></tr>
+              <tr><th>Cost Center</th><td id="profile-cc">—</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div style="margin-top:14px;">
+          <a class="btn btn-secondary" href="messages.html" style="text-decoration:none;">Open Messages</a>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="js/data.js"></script>
+  <script src="js/pwa.js"></script>
+  <script src="js/notify.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/include-partials.js"></script>
+  <script src="js/profile.js"></script>
+  <script>window.pageInit = function(){ loadProfile(); };</script>
+</body>
+</html>
+

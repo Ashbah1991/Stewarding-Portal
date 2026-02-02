@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Stewarding Portal.VH — OneDrive Link</title>
+  <meta name="theme-color" content="#001f3f" />
+  <link rel="icon" type="image/x-icon" href="favicon.ico?v=29" />
+  <link rel="icon" type="image/png" href="favicon.png?v=29" />
+  <style>
+    :root{
+      --bg1:#030b1a;
+      --bg2:#001f3f;
+      --glass:rgba(3,10,22,0.72);
+      --line:rgba(47,211,255,0.16);
+      --txt:rgba(255,255,255,0.92);
+      --muted:rgba(255,255,255,0.70);
+      --accent:#2fd3ff;
+      --accent2:#0056b3;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      min-height:100vh;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      color:var(--txt);
+      background:
+        radial-gradient(900px 600px at 18% 20%, rgba(47,211,255,0.10), transparent 60%),
+        radial-gradient(900px 600px at 82% 0%, rgba(0,102,204,0.16), transparent 60%),
+        linear-gradient(135deg, var(--bg1), var(--bg2));
+      padding: 24px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+    }
+    .card{
+      width:min(920px, 96vw);
+      background: var(--glass);
+      border:1px solid var(--line);
+      border-radius: 22px;
+      box-shadow: 0 28px 85px rgba(0,0,0,0.40), 0 0 0 1px rgba(47,211,255,0.08);
+      backdrop-filter: blur(14px);
+      padding: 18px;
+    }
+    .head{
+      display:flex;
+      gap:14px;
+      align-items:center;
+      justify-content:space-between;
+      flex-wrap:wrap;
+      padding: 8px 8px 14px;
+      border-bottom:1px solid rgba(255,255,255,0.10);
+      margin-bottom: 14px;
+    }
+    .brand{
+      display:flex;
+      gap:12px;
+      align-items:center;
+    }
+    .logo{
+      width:58px;height:58px;border-radius:18px;
+      object-fit:cover;
+      border:1px solid rgba(255,255,255,0.14);
+      background:#fff;
+    }
+    h1{margin:0;font-size:20px;letter-spacing:.2px}
+    .sub{margin:4px 0 0;color:var(--muted);font-size:12px}
+    .grid{
+      display:grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      padding: 8px;
+    }
+    .row{
+      background: rgba(0,0,0,0.22);
+      border:1px solid rgba(255,255,255,0.12);
+      border-radius: 16px;
+      padding: 12px;
+    }
+    .row h2{margin:0 0 6px;font-size:14px}
+    .row p{margin:0;color:var(--muted);font-size:12px;line-height:1.45}
+    .actions{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      padding: 8px;
+      margin-top: 6px;
+    }
+    .btn{
+      appearance:none;
+      border:none;
+      cursor:pointer;
+      border-radius: 14px;
+      padding: 10px 12px;
+      font-weight: 900;
+      letter-spacing: .2px;
+      color: rgba(255,255,255,0.92);
+      background: linear-gradient(135deg, rgba(47,211,255,0.22), rgba(0,86,179,0.18));
+      border: 1px solid rgba(47,211,255,0.22);
+      box-shadow: 0 16px 44px rgba(0,0,0,0.34), 0 0 0 1px rgba(47,211,255,0.08);
+      text-decoration:none;
+      display:inline-flex;
+      align-items:center;
+      gap:10px;
+    }
+    .btn.secondary{
+      background: rgba(0,0,0,0.28);
+      border: 1px solid rgba(255,255,255,0.14);
+      box-shadow: none;
+    }
+    .pill{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.12);
+      background: rgba(0,0,0,0.18);
+      color: rgba(255,255,255,0.82);
+      font-size: 12px;
+      margin-top: 8px;
+    }
+    code{
+      background: rgba(0,0,0,0.35);
+      border: 1px solid rgba(255,255,255,0.12);
+      padding: 2px 6px;
+      border-radius: 10px;
+      color: rgba(255,255,255,0.88);
+    }
+    .foot{
+      margin-top: 12px;
+      padding: 10px 8px 0;
+      border-top: 1px solid rgba(255,255,255,0.10);
+      color: rgba(255,255,255,0.68);
+      font-size: 12px;
+      display:flex;
+      justify-content:space-between;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+  </style>
+  <script>
+    // IMPORTANT:
+    // OneDrive web cannot reliably "run" a full HTML app from a share link.
+    // This file is a ONE-FILE shortcut stored in OneDrive that opens your real hosted app URL.
+    //
+    // Set your real hosted URL here (Firebase Hosting / GitHub Pages / etc).
+    const APP_URL = "https://REPLACE_WITH_YOUR_HOSTED_LINK/index.html";
+    const BACKUP_TIP = "Use Settings → Backup & Restore → Auto‑Save to File and select your OneDrive folder on this PC.";
+
+    function openApp() {
+      if (!APP_URL || APP_URL.includes("REPLACE_WITH_YOUR_HOSTED_LINK")) {
+        alert("Please edit this file and set APP_URL to your hosted link.");
+        return;
+      }
+      window.location.href = APP_URL;
+    }
+    function copyLink() {
+      if (!APP_URL || APP_URL.includes("REPLACE_WITH_YOUR_HOSTED_LINK")) {
+        alert("Please edit this file and set APP_URL first.");
+        return;
+      }
+      navigator.clipboard.writeText(APP_URL).then(() => alert("Link copied."));
+    }
+    document.addEventListener("DOMContentLoaded", () => {
+      document.getElementById("app-url").textContent = APP_URL;
+      document.getElementById("backup-tip").textContent = BACKUP_TIP;
+    });
+  </script>
+</head>
+<body>
+  <div class="card">
+    <div class="head">
+      <div class="brand">
+        <img class="logo" src="favicon.png?v=29" alt="Stewarding Portal.VH logo" />
+        <div>
+          <h1>Stewarding Portal.VH</h1>
+          <div class="sub">OneDrive Shortcut — open your app anywhere</div>
+        </div>
+      </div>
+      <div class="pill">Created by Ashbah • © 2026</div>
+    </div>
+
+    <div class="grid">
+      <div class="row">
+        <h2>Open the system</h2>
+        <p>
+          This is a single HTML shortcut you can store in OneDrive. It opens the real app hosted on HTTPS.
+          OneDrive web share links do not reliably run full web apps by themselves.
+        </p>
+        <div class="actions">
+          <button class="btn" onclick="openApp()">🚀 Open Stewarding Portal</button>
+          <button class="btn secondary" onclick="copyLink()">📋 Copy App Link</button>
+        </div>
+        <div class="pill">App URL: <code id="app-url">—</code></div>
+      </div>
+
+      <div class="row">
+        <h2>OneDrive backups (PC folder)</h2>
+        <p id="backup-tip">—</p>
+        <div class="pill">Recommended folder: <code>OneDrive\StewardingPortalVH\Backups</code></div>
+      </div>
+    </div>
+
+    <div class="foot">
+      <div>Tip: after you change APP_URL once, keep this file in OneDrive and share it to staff.</div>
+      <div>Version: v34</div>
+    </div>
+  </div>
+</body>
+</html>
+

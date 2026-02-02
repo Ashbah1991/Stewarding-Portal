@@ -1,0 +1,70 @@
+[build]
+  publish = "."
+  command = ""
+
+# Friendly URLs (so /dashboard works)
+[[redirects]]
+  from = "/dashboard"
+  to = "/dashboard.html"
+  status = 200
+
+[[redirects]]
+  from = "/inventory"
+  to = "/inventory.html"
+  status = 200
+
+[[redirects]]
+  from = "/stocks-receiving"
+  to = "/stocks-receiving.html"
+  status = 200
+
+[[redirects]]
+  from = "/issue-requests"
+  to = "/issue-requests.html"
+  status = 200
+
+[[redirects]]
+  from = "/cost-centers"
+  to = "/cost-centers.html"
+  status = 200
+
+[[redirects]]
+  from = "/users"
+  to = "/users.html"
+  status = 200
+
+[[redirects]]
+  from = "/reports"
+  to = "/reports.html"
+  status = 200
+
+[[redirects]]
+  from = "/settings"
+  to = "/settings.html"
+  status = 200
+
+[[redirects]]
+  from = "/duty-roster"
+  to = "/duty-roster.html"
+  status = 200
+
+[[redirects]]
+  from = "/hygiene"
+  to = "/hygiene.html"
+  status = 200
+
+[[redirects]]
+  from = "/profile"
+  to = "/profile.html"
+  status = 200
+
+[[redirects]]
+  from = "/messages"
+  to = "/messages.html"
+  status = 200
+
+[[redirects]]
+  from = "/how-to-use"
+  to = "/how-to-use.html"
+  status = 200
+

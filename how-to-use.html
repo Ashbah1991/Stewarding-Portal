@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>How to Use - Stewarding System.VH</title>
+  <meta name="theme-color" content="#001f3f">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/x-icon" href="favicon.ico?v=29">
+  <link rel="icon" type="image/png" href="favicon.png?v=29">
+  <link rel="apple-touch-icon" href="favicon.png?v=29">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <link rel="stylesheet" href="styles/main.css">
+  <link rel="stylesheet" href="styles/components.css">
+  <link rel="stylesheet" href="styles/animations.css">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Dancing+Script:wght@600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <main class="app-content" style="padding-top:24px;">
+    <div class="chart-card" style="max-width:1100px;margin:0 auto;">
+      <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:10px;">
+        <div>
+          <div style="font-weight:900;color:var(--silver);font-size:22px;">Demo — How to Use This App</div>
+          <div style="font-size:12px;color:rgba(255,255,255,0.72);">Stewarding System.VH • Quick tutorial (before login)</div>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <button class="btn btn-secondary" onclick="skipTutorial()">Skip</button>
+          <button class="btn btn-primary" onclick="goToLogin()">Continue to Login</button>
+        </div>
+      </div>
+
+      <div class="charts-grid" style="grid-template-columns: 1.25fr 0.75fr;">
+        <div class="chart-card" style="margin:0;">
+          <h3>Video Tutorial (with sound)</h3>
+          <div style="color:rgba(255,255,255,0.78);line-height:1.6;margin-bottom:10px;">
+            Press play. (Browsers don’t allow auto-play with sound. You must click Play.)
+          </div>
+          <video id="tutorial-video" controls playsinline style="width:100%;border-radius:14px;border:1px solid rgba(47,211,255,0.18);background:rgba(0,0,0,0.35);">
+            <source src="tutorial.mp4" type="video/mp4">
+            Your browser does not support the video tag.
+          </video>
+          <div style="margin-top:8px;font-size:12px;color:rgba(255,255,255,0.62);">
+            If video shows “not found”, upload your file named <b>tutorial.mp4</b> to the project root.
+          </div>
+        </div>
+
+        <div class="chart-card" style="margin:0;">
+          <h3>Quick Steps</h3>
+          <div style="color:rgba(255,255,255,0.82);line-height:1.75;">
+            1) Login with Username + PIN<br>
+            2) Stocks Receiving → add received items<br>
+            3) Issue Requests → dispatch to cost center<br>
+            4) Reports → filter + export<br>
+            5) Duty Roster → weekly Sat→Fri roster<br>
+          </div>
+        </div>
+      </div>
+
+      <div class="charts-grid" style="margin-top:14px;">
+        <div class="chart-card">
+          <h3>AI Style Tips</h3>
+          <div style="color:rgba(255,255,255,0.80);line-height:1.7;">
+            - Use the weekly roster “AI Hint” to spot missing morning shifts.<br>
+            - Create the next week roster before Friday.
+          </div>
+        </div>
+        <div class="chart-card">
+          <h3>Install as App</h3>
+          <div style="color:rgba(255,255,255,0.80);line-height:1.7;">
+            - Chrome → Install app (PWA).<br>
+            - If update not showing, clear site data then reload.
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="js/pwa.js"></script>
+  <script>
+    function markTutorialDone() {
+      try { localStorage.setItem('howToSeen', '1'); } catch (_) {}
+    }
+    function goToLogin() {
+      markTutorialDone();
+      window.location.href = 'index.html?tutorial=done';
+    }
+    function skipTutorial() {
+      markTutorialDone();
+      window.location.href = 'index.html?tutorial=skip';
+    }
+  </script>
+</body>
+</html>
+

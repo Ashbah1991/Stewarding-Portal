@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stewarding Portal.VH</title>
+    <meta name="theme-color" content="#001f3f">
+    <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/x-icon" href="favicon.ico?v=29">
+  <link rel="icon" type="image/png" href="favicon.png?v=29">
+  <link rel="apple-touch-icon" href="favicon.png?v=29">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <link rel="stylesheet" href="styles/main.css">
+    <link rel="stylesheet" href="styles/components.css">
+    <link rel="stylesheet" href="styles/animations.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Dancing+Script:wght@600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div id="loading-screen" class="loading-screen">
+        <div class="loading-spinner"></div>
+        <p>Loading Stewarding Portal.VH...</p>
+    </div>
+
+    <!-- Login Screen -->
+    <div id="login-screen" class="screen active">
+        <div class="login-container">
+            <div class="logo-container">
+                <div class="ai-login-brand">
+                    <div class="ai-brand-card">
+                        <div class="ai-holo-ring" aria-hidden="true"></div>
+                        <div class="ai-scanline" aria-hidden="true"></div>
+                        <div class="ai-noise" aria-hidden="true"></div>
+                        <img class="ai-login-logo" id="login-brand-logo" src="logo-stewarding-portal-vh.png" alt="Stewarding System.VH logo">
+                        <h1 class="company-name" id="login-brand-title">Villa Haven</h1>
+                        <h2 class="portal-name" id="login-brand-subtitle">STEWARDING SYSTEM PORTAL</h2>
+                        <p class="version" id="login-version">Version V,0.5</p>
+                    </div>
+                </div>
+            </div>
+            <div class="login-form-container">
+                <div class="login-form">
+                    <h2>User Login</h2>
+                    <div class="form-group">
+                        <label for="username">Username</label>
+                        <input type="text" id="username" placeholder="Enter your username" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="pin">PIN</label>
+                        <input type="password" id="pin" placeholder="Enter your PIN" required>
+                    </div>
+                    <button type="button" class="btn btn-primary" onclick="handleLogin()">Login</button>
+                    <div class="login-actions-row">
+                        <button type="button" class="btn btn-link" onclick="showForgotPIN()">Forgot PIN?</button>
+                        <a class="btn btn-link" href="how-to-use.html" style="text-decoration:none;">How to use</a>
+                    </div>
+                </div>
+
+                <!-- Forgot PIN -->
+                <div id="forgot-pin-form" class="login-form hidden">
+                    <h2>Forgot PIN</h2>
+                    <div class="form-group">
+                        <label for="forgot-username">Username</label>
+                        <input type="text" id="forgot-username" placeholder="Enter your username" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="forgot-email">Email</label>
+                        <input type="email" id="forgot-email" placeholder="Enter your registered email" required>
+                    </div>
+                    <button type="button" class="btn btn-primary" onclick="resetPIN()">Reset PIN</button>
+                    <button type="button" class="btn btn-link" onclick="backToLogin()">Back to Login</button>
+                </div>
+            </div>
+        </div>
+        <!-- Copyright Footer -->
+        <div class="login-footer">
+            <p class="creator-info">Created by Ashbah (Chief Steward Plus Safety &amp; Hygiene Manager)</p>
+            <p class="copyright">© 2026 Ashbah</p>
+        </div>
+    </div>
+
+    <script src="js/data.js"></script>
+    <script src="js/pwa.js"></script>
+    <script src="js/notify.js"></script>
+    <script src="js/auth.js"></script>
+    <script>
+      // Show How-to-Use tutorial before login (one time, can skip)
+      (function(){
+        try {
+          const seen = localStorage.getItem('howToSeen') === '1';
+          const url = new URL(window.location.href);
+          const done = url.searchParams.get('tutorial');
+          if (!seen && !done) {
+            window.location.replace('how-to-use.html');
+          }
+        } catch (_) {}
+      })();
+
+      function applyLoginBranding() {
+        const el = document.getElementById('login-version');
+        if (el && typeof getAppVersion === 'function') el.textContent = 'Version ' + getAppVersion();
+
+        const t = document.getElementById('login-brand-title');
+        const s = document.getElementById('login-brand-subtitle');
+        if (t && typeof getBrandTitle === 'function') t.textContent = getBrandTitle();
+        if (s && typeof getBrandSubtitle === 'function') s.textContent = String(getBrandSubtitle() || '').toUpperCase();
+
+        // Apply logo from branding (same as header + reports)
+        try {
+          const img = document.getElementById('login-brand-logo');
+          if (img && typeof getBrandLogoDataUrl === 'function') {
+            const url = String(getBrandLogoDataUrl() || '').trim();
+            if (url) img.src = url;
+          }
+        } catch (_) {}
+      }
+
+      document.addEventListener('DOMContentLoaded', function(){
+        applyLoginBranding();
+      });
+
+      // If cloud settings arrive after load, refresh the login header automatically
+      window.addEventListener('cloud-sync', function(e){
+        try {
+          const k = e && e.detail ? e.detail.key : '';
+          if (!k || k === 'meta.settings') applyLoginBranding();
+        } catch (_) {}
+      });
+    </script>
+</body>
+</html>
+

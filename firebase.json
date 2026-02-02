@@ -1,0 +1,57 @@
+{
+  "hosting": {
+    "public": ".",
+    "ignore": [
+      "node_modules/**",
+      ".git/**",
+      ".github/**",
+      "README.md"
+    ],
+    "cleanUrls": false,
+    "trailingSlash": false,
+    "headers": [
+      {
+        "source": "/sw.js",
+        "headers": [
+          { "key": "Cache-Control", "value": "no-cache" }
+        ]
+      },
+      {
+        "source": "/firebase-config.json",
+        "headers": [
+          { "key": "Cache-Control", "value": "no-store" }
+        ]
+      },
+      {
+        "source": "/supabase-config.json",
+        "headers": [
+          { "key": "Cache-Control", "value": "no-store" }
+        ]
+      }
+    ],
+    "rewrites": [
+      { "source": "/", "destination": "/index.html" },
+      { "source": "/index", "destination": "/index.html" },
+      { "source": "/dashboard", "destination": "/dashboard.html" },
+      { "source": "/inventory", "destination": "/inventory.html" },
+      { "source": "/main-inventory", "destination": "/inventory.html" },
+      { "source": "/stocks-receiving", "destination": "/stocks-receiving.html" },
+      { "source": "/stocksreceiving", "destination": "/stocks-receiving.html" },
+      { "source": "/issue-requests", "destination": "/issue-requests.html" },
+      { "source": "/requests", "destination": "/issue-requests.html" },
+      { "source": "/cost-centers", "destination": "/cost-centers.html" },
+      { "source": "/costcenters", "destination": "/cost-centers.html" },
+      { "source": "/users", "destination": "/users.html" },
+      { "source": "/reports", "destination": "/reports.html" },
+      { "source": "/settings", "destination": "/settings.html" },
+      { "source": "/duty-roster", "destination": "/duty-roster.html" },
+      { "source": "/dutyroster", "destination": "/duty-roster.html" },
+      { "source": "/hygiene", "destination": "/hygiene.html" },
+      { "source": "/profile", "destination": "/profile.html" },
+      { "source": "/messages", "destination": "/messages.html" },
+      { "source": "/how-to-use", "destination": "/how-to-use.html" },
+      { "source": "**", "destination": "/404.html" }
+    ]
+  }
+}
+

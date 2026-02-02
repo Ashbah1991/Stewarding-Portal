@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Redirecting…</title>
+    <meta http-equiv="cache-control" content="no-cache, no-store, must-revalidate" />
+    <meta http-equiv="pragma" content="no-cache" />
+    <meta http-equiv="expires" content="0" />
+    <style>
+      body { font-family: Arial, sans-serif; padding: 24px; }
+      code { background: #f2f2f2; padding: 2px 6px; border-radius: 6px; }
+    </style>
+  </head>
+  <body>
+    <h1>Redirecting…</h1>
+    <p>If nothing happens, open <code>index.html</code>.</p>
+    <script>
+      (function () {
+        try {
+          var path = window.location.pathname || "/";
+          var search = window.location.search || "";
+          var hash = window.location.hash || "";
+
+          // Trim trailing slash except root
+          if (path.length > 1 && path.endsWith("/")) path = path.slice(0, -1);
+
+          // If already an html file, go home
+          if (path.toLowerCase().endsWith(".html")) {
+            window.location.replace("./index.html" + search + hash);
+            return;
+          }
+
+          // Map friendly routes -> html files
+          var last = path.split("/").pop() || "";
+          var map = {
+            "": "index.html",
+            "index": "index.html",
+            "dashboard": "dashboard.html",
+            "inventory": "inventory.html",
+            "main-inventory": "inventory.html",
+            "stocks-receiving": "stocks-receiving.html",
+            "stocksreceiving": "stocks-receiving.html",
+            "issue-requests": "issue-requests.html",
+            "requests": "issue-requests.html",
+            "cost-centers": "cost-centers.html",
+            "costcenters": "cost-centers.html",
+            "users": "users.html",
+            "reports": "reports.html",
+            "settings": "settings.html",
+            "duty-roster": "duty-roster.html",
+            "dutyroster": "duty-roster.html",
+            "hygiene": "hygiene.html",
+            "profile": "profile.html",
+            "messages": "messages.html",
+            "how-to-use": "how-to-use.html"
+          };
+
+          var target = map[last] || (last ? (last + ".html") : "index.html");
+
+          // Keep GitHub Pages base path automatically (relative redirect)
+          window.location.replace("./" + target + search + hash);
+        } catch (e) {
+          window.location.href = "./index.html";
+        }
+      })();
+    </script>
+  </body>
+</html>
+

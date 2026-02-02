@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hygiene - Stewarding System.VH</title>
+  <meta name="theme-color" content="#001f3f">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/x-icon" href="favicon.ico?v=29">
+  <link rel="icon" type="image/png" href="favicon.png?v=29">
+  <link rel="apple-touch-icon" href="favicon.png?v=29">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <link rel="stylesheet" href="styles/main.css">
+  <link rel="stylesheet" href="styles/components.css">
+  <link rel="stylesheet" href="styles/animations.css">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Dancing+Script:wght@600;700&display=swap" rel="stylesheet">
+</head>
+<body data-page="hygiene">
+  <div id="app-header"></div>
+  <div id="app-nav"></div>
+  <div id="app-footer"></div>
+
+  <main class="app-content">
+    <div class="section-header">
+      <div>
+        <h2>Hygiene</h2>
+        <p>Daily cleaning verification + monthly temperature / calibration logs</p>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" onclick="showHygieneTab('cleaning-monthly')">Daily Cleaning Schedule (Monthly Version)</button>
+      <button class="tab-btn" onclick="showHygieneTab('dishwasher')">Dishwasher Temp</button>
+      <button class="tab-btn" onclick="showHygieneTab('thermo')">Thermometer Calibration</button>
+      <button class="tab-btn" onclick="showHygieneTab('ice-machine')">Ice Machine Cleaning (Weekly)</button>
+      <button class="tab-btn" onclick="showHygieneTab('breakage')">Breakage Report (Weekly)</button>
+      <button class="tab-btn" onclick="showHygieneTab('personal-hygiene')">Personal Hygiene (Weekly)</button>
+      <button class="tab-btn" onclick="showHygieneTab('master-procedure')">Master Cleaning Procedure</button>
+    </div>
+
+    <!-- MONTHLY CLEANING SCHEDULE (like your sheet) -->
+    <section id="hygiene-tab-cleaning-monthly" class="content-section active">
+      <div class="chart-card" style="margin-bottom:14px;">
+        <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-start;">
+          <div>
+            <div style="font-weight:900;color:var(--silver);">Daily Cleaning Schedule (Monthly Version)</div>
+            <div style="font-size:12px;color:rgba(255,255,255,0.72);">
+              U - After Every Use • D - Daily • W - Weekly • M - Monthly
+            </div>
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+            <select class="filter-select" id="monthly-outlet" onchange="loadMonthlyCleaning()" style="min-width:220px;"></select>
+            <input class="filter-select" id="monthly-month" type="month" onchange="loadMonthlyCleaning()">
+            <button class="btn btn-secondary" onclick="previewMonthlyCleaning()">Preview</button>
+            <button class="btn btn-primary" onclick="printMonthlyCleaning()">Print</button>
+            <button class="btn btn-secondary" onclick="exportMonthlyCleaningExcel()">Export Excel</button>
+            <button class="btn btn-secondary" onclick="openEquipmentSettings()">⚙️ Equipment (Admin)</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="chart-card">
+        <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px;">
+          <div style="font-size:12px;color:rgba(255,255,255,0.72);" id="monthly-ai-hint">AI Hint: —</div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <button class="btn btn-secondary" onclick="saveMonthlyCleaning()">Save</button>
+            <button class="btn btn-secondary" onclick="resetMonthlyCleaning()">Reset Month</button>
+          </div>
+        </div>
+        <div class="table-container">
+          <table class="data-table" id="monthly-cleaning-table">
+            <thead id="monthly-cleaning-head"></thead>
+            <tbody id="monthly-cleaning-body"></tbody>
+          </table>
+        </div>
+        <div style="margin-top:10px;font-size:12px;color:rgba(255,255,255,0.70);">
+          Tip: Tap/click a day cell to open the full Daily Cleaning record for that date (photo + submit/verify/approve).
+        </div>
+      </div>
+    </section>
+
+    <!-- DISHWASHER -->
+    <section id="hygiene-tab-dishwasher" class="content-section">
+      <div class="chart-card" style="margin-bottom:14px;">
+        <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center;">
+          <div>
+            <div style="font-weight:900;color:var(--silver);">Dishwasher Temperature Log</div>
+            <div style="font-size:12px;color:rgba(255,255,255,0.72);" id="dw-ai-hint">AI Hint: —</div>
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+            <input class="filter-select" id="dw-month" type="month" onchange="renderDishwasherMonth()">
+            <select class="filter-select" id="dw-machine" onchange="renderDishwasherMonth()"></select>
+            <button class="btn btn-secondary" onclick="openDishwasherSettings()">Machines</button>
+          </div>
+        </div>
+      </div>
+      <div class="table-container">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Wash Temp (°C)</th>
+              <th>Rinse Temp (°C)</th>
+              <th>Final Rinse (°C)</th>
+              <th>Recorded By</th>
+            </tr>
+          </thead>
+          <tbody id="dw-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- THERMOMETER -->
+    <section id="hygiene-tab-thermo" class="content-section">
+      <div class="chart-card" style="margin-bottom:14px;">
+        <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center;">
+          <div>
+            <div style="font-weight:900;color:var(--silver);">Thermometer Calibration Log</div>
+            <div style="font-size:12px;color:rgba(255,255,255,0.72);" id="th-ai-hint">AI Hint: —</div>
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+            <input class="filter-select" id="th-month" type="month" onchange="renderThermometerMonth()">
+            <select class="filter-select" id="th-thermo" onchange="renderThermometerMonth()"></select>
+            <button class="btn btn-secondary" onclick="openThermometerSettings()">Thermometers</button>
+          </div>
+        </div>
+      </div>
+      <div class="table-container">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Ice Point (°C)</th>
+              <th>Boiling Point (°C)</th>
+              <th>Result</th>
+              <th>Recorded By</th>
+            </tr>
+          </thead>
+          <tbody id="th-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ICE MACHINE CLEANING (WEEKLY) -->
+    <section id="hygiene-tab-ice-machine" class="content-section">
+      <div class="chart-card" style="margin-bottom:14px;">
+        <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-start;">
+          <div>
+            <div style="font-weight:900;color:var(--silver);">Ice Machine Cleaning Schedule (Weekly)</div>
+            <div style="font-size:12px;color:rgba(255,255,255,0.72);">Workflow: Submit → Approve • Week: Saturday → Friday</div>
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+            <select class="filter-select" id="ice-outlet" onchange="loadIceMachineWeek()" style="min-width:220px;"></select>
+            <input class="filter-select" id="ice-week" type="date" onchange="loadIceMachineWeek()">
+            <button class="btn btn-secondary" onclick="iceMachinePreview()">Preview</button>
+            <button class="btn btn-primary" onclick="iceMachinePrint()">Print</button>
+            <button class="btn btn-secondary" onclick="iceMachineExportExcel()">Export Excel</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="chart-card">
+        <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px;">
+          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+            <div id="ice-status" class="status-badge pending">DRAFT</div>
+            <div style="font-size:12px;color:rgba(255,255,255,0.70);" id="ice-meta">—</div>
+            <div style="font-size:12px;color:rgba(255,255,255,0.70);" id="ice-week-label">Week: —</div>
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <button class="btn btn-secondary" onclick="saveIceMachineDraft()">Save Draft</button>
+            <button class="btn btn-primary" onclick="submitIceMachine()">Submit</button>
+            <button class="btn btn-primary" onclick="approveIceMachine()">Approve (Admin)</button>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Activity / Task</label>
+            <input class="search-input" value="Ice Machine Cleaning" readonly style="background:rgba(0,0,0,0.22);">
+          </div>
+          <div class="form-group">
+            <label>Frequency</label>
+            <input class="search-input" value="Weekly" readonly style="background:rgba(0,0,0,0.22);">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label style="display:flex;gap:10px;align-items:center;">
+              <input id="ice-completed" type="checkbox" onchange="onIceMachineChanged()">
+              <span>Cleaning Completed</span>
+            </label>
+          </div>
+          <div class="form-group">
+            <label>Time Done</label>
+            <input id="ice-time" type="time" onchange="onIceMachineChanged()">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Remarks</label>
+          <textarea id="ice-remarks" rows="3" placeholder="Optional remarks..." onchange="onIceMachineChanged()"></textarea>
+        </div>
+      </div>
+    </section>
+
+    <!-- BREAKAGE REPORT (WEEKLY) -->
+    <section id="hygiene-tab-breakage" class="content-section">
+      <div class="chart-card" style="margin-bottom:14px;">
+        <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-start;">
+          <div>
+            <div style="font-weight:900;color:var(--silver);">Breakage Report (Weekly)</div>
+            <div style="font-size:12px;color:rgba(255,255,255,0.72);">Workflow: Submit → Approve • Week: Saturday → Friday</div>
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+            <select class="filter-select" id="br-outlet" onchange="loadBreakageWeek()" style="min-width:220px;"></select>
+            <input class="filter-select" id="br-week" type="date" onchange="loadBreakageWeek()">
+            <button class="btn btn-secondary" onclick="breakagePreview()">Preview</button>
+            <button class="btn btn-primary" onclick="breakagePrint()">Print</button>
+            <button class="btn btn-secondary" onclick="breakageExportExcel()">Export Excel</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="chart-card">
+        <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px;">
+          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+            <div id="br-status" class="status-badge pending">DRAFT</div>
+            <div style="font-size:12px;color:rgba(255,255,255,0.70);" id="br-meta">—</div>
+            <div style="font-size:12px;color:rgba(255,255,255,0.70);" id="br-week-label">Week: —</div>
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <button class="btn btn-secondary" onclick="addBreakageRow()">+ Add Item</button>
+            <button class="btn btn-secondary" onclick="saveBreakageDraft()">Save Draft</button>
+            <button class="btn btn-primary" onclick="submitBreakage()">Submit</button>
+            <button class="btn btn-primary" onclick="approveBreakage()">Approve (Admin)</button>
+          </div>
+        </div>
+
+        <div class="table-container">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Item Name</th>
+                <th>Quantity</th>
+                <th>Location</th>
+                <th>Broken by</th>
+                <th>Employee number</th>
+                <th>To whom reported</th>
+                <th>Details of incident</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="br-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- PERSONAL HYGIENE (WEEKLY) -->
+    <section id="hygiene-tab-personal-hygiene" class="content-section">
+      <div class="chart-card" style="margin-bottom:14px;">
+        <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-start;">
+          <div>
+            <div style="font-weight:900;color:var(--silver);">Personal Hygiene (Weekly)</div>
+            <div style="font-size:12px;color:rgba(255,255,255,0.72);">Workflow: Submit → Approve • Week: Saturday → Friday</div>
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+            <select class="filter-select" id="ph-outlet" onchange="loadPersonalHygieneWeek()" style="min-width:220px;"></select>
+            <input class="filter-select" id="ph-week" type="date" onchange="loadPersonalHygieneWeek()">
+            <button class="btn btn-secondary" onclick="personalHygienePreview()">Preview</button>
+            <button class="btn btn-primary" onclick="personalHygienePrint()">Print</button>
+            <button class="btn btn-secondary" onclick="personalHygieneExportExcel()">Export Excel</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="chart-card">
+        <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px;">
+          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+            <div id="ph-status" class="status-badge pending">DRAFT</div>
+            <div style="font-size:12px;color:rgba(255,255,255,0.70);" id="ph-meta">—</div>
+            <div style="font-size:12px;color:rgba(255,255,255,0.70);" id="ph-week-label">Week: —</div>
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <button class="btn btn-secondary" onclick="addPersonalHygieneRow()">+ Add Staff</button>
+            <button class="btn btn-secondary" onclick="savePersonalHygieneDraft()">Save Draft</button>
+            <button class="btn btn-primary" onclick="submitPersonalHygiene()">Submit</button>
+            <button class="btn btn-primary" onclick="approvePersonalHygiene()">Approve (Admin)</button>
+          </div>
+        </div>
+
+        <div class="table-container">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Staff Name</th>
+                <th>Employee number</th>
+                <th>Hair</th>
+                <th>Nails</th>
+                <th>Beard</th>
+                <th>Uniform</th>
+                <th>Any cuts</th>
+                <th>Cleanliness</th>
+                <th>Other checks</th>
+                <th>Remarks</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="ph-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- MASTER CLEANING PROCEDURE -->
+    <section id="hygiene-tab-master-procedure" class="content-section">
+      <div class="chart-card">
+        <h3>Stewarding Master Cleaning Procedure</h3>
+        <div class="empty-state" style="margin:0;">
+          <div class="empty-state-icon">🧾</div>
+          <h3>Coming Soon</h3>
+          <p>This page will be available in a future update.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Monthly Cleaning Preview -->
+  <div id="monthly-cleaning-preview-modal" class="modal">
+    <div class="modal-content large">
+      <div class="modal-header">
+        <h2>Monthly Cleaning Preview</h2>
+        <button class="modal-close" onclick="closeModal('monthly-cleaning-preview-modal')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div id="monthly-cleaning-preview-body"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeModal('monthly-cleaning-preview-modal')">Close</button>
+        <button class="btn btn-primary" onclick="printMonthlyCleaning()">Print</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Daily Record Modal (inside monthly schedule) -->
+  <div id="day-record-modal" class="modal">
+    <div class="modal-content large">
+      <div class="modal-header">
+        <h2 id="day-record-title">Daily Cleaning Record</h2>
+        <button class="modal-close" onclick="closeModal('day-record-modal')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px;">
+          <div id="day-record-status" class="status-badge submitted">Submitted</div>
+          <div style="font-size:12px;color:rgba(255,255,255,0.70);" id="day-record-meta">—</div>
+        </div>
+
+        <div class="chart-card" style="margin:0 0 12px;">
+          <h3>Details</h3>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Outlet</label>
+              <select id="day-outlet" class="filter-select" onchange="onDayOutletChanged()"></select>
+            </div>
+            <div class="form-group">
+              <label>Date</label>
+              <input id="day-date" type="date" onchange="onDayDateChanged()" />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="day-time">Time Done</label>
+              <input id="day-time" type="time" />
+            </div>
+            <div class="form-group">
+              <label for="day-frequency">Frequency</label>
+              <select id="day-frequency" class="filter-select">
+                <option value="D">D - Daily</option>
+                <option value="U">U - After Every Use</option>
+                <option value="W">W - Weekly</option>
+                <option value="M">M - Monthly</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="day-equipment">Equipment</label>
+              <select id="day-equipment" class="filter-select"></select>
+            </div>
+            <div class="form-group">
+              <label for="day-chemicals">Chemicals Used</label>
+              <input id="day-chemicals" type="text" placeholder="Example: Detergent / Sanitizer" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="day-details">Cleaning Details</label>
+            <textarea id="day-details" rows="3" placeholder="Write details..."></textarea>
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+            <label style="display:flex;gap:10px;align-items:center;">
+              <input id="day-deep" type="checkbox" onchange="toggleDayDeep(this.checked)">
+              <span style="color:rgba(255,255,255,0.84);font-weight:700;">Deep Cleaning (Before + After photo)</span>
+            </label>
+          </div>
+          <div class="form-row" style="margin-top:10px;">
+            <div class="form-group" id="day-before-wrap" style="display:none;">
+              <label for="day-before-photo">Before Photo (required for Deep Cleaning)</label>
+              <input id="day-before-photo" type="file" accept="image/*" class="filter-select" />
+            </div>
+            <div class="form-group">
+              <label for="day-after-photo">After Photo (required)</label>
+              <input id="day-after-photo" type="file" accept="image/*" class="filter-select" />
+            </div>
+          </div>
+          <div id="day-photo-preview" style="display:flex;gap:10px;flex-wrap:wrap;"></div>
+        </div>
+
+        <div class="chart-card" style="margin:0;">
+          <h3>Checklist (tick)</h3>
+          <div id="day-checklist" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;"></div>
+        </div>
+      </div>
+      <div class="modal-footer" style="flex-wrap:wrap;">
+        <button class="btn btn-secondary" onclick="saveDayDraft()">Save Draft</button>
+        <button class="btn btn-primary" onclick="submitDay()">Submit</button>
+        <button class="btn btn-secondary" onclick="verifyDay()">Verify (Team Leader)</button>
+        <button class="btn btn-secondary" onclick="rejectDay('teamLeader')">Reject (Team Leader)</button>
+        <button class="btn btn-primary" onclick="approveDay()">Approve (Chief/Assistant)</button>
+        <button class="btn btn-secondary" onclick="rejectDay('chief')">Reject (Chief/Assistant)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Generic Reject Modal -->
+  <div id="reject-modal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 id="reject-title">Reject</h2>
+        <button class="modal-close" onclick="closeModal('reject-modal')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label for="reject-comment">Comment (required)</label>
+          <textarea id="reject-comment" rows="4" placeholder="Write reason for rejection..."></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeModal('reject-modal')">Cancel</button>
+        <button class="btn btn-primary" onclick="confirmReject()">Reject</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Weekly Preview Modal (shared) -->
+  <div id="hygiene-weekly-preview-modal" class="modal">
+    <div class="modal-content large">
+      <div class="modal-header">
+        <h2 id="hygiene-weekly-preview-title">Preview</h2>
+        <button class="modal-close" onclick="closeModal('hygiene-weekly-preview-modal')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div id="hygiene-weekly-preview-body"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeModal('hygiene-weekly-preview-modal')">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Equipment Settings (Admin only) -->
+  <div id="equipment-modal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>Equipment Master</h2>
+        <button class="modal-close" onclick="closeModal('equipment-modal')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+          <input id="equip-new-name" class="search-input" placeholder="Equipment name (example: Dishwasher-1)">
+          <select id="equip-new-freq" class="filter-select" style="min-width:150px;">
+            <option value="U">U</option>
+            <option value="D" selected>D</option>
+            <option value="W">W</option>
+            <option value="M">M</option>
+          </select>
+          <button class="btn btn-primary" onclick="addEquipment()">Add</button>
+        </div>
+        <div class="table-container">
+          <table class="data-table">
+            <thead><tr><th>Equipment</th><th>Freq</th><th>Actions</th></tr></thead>
+            <tbody id="equipment-body"></tbody>
+          </table>
+        </div>
+        <div style="margin-top:10px;font-size:12px;color:rgba(255,255,255,0.70);">
+          Only Admin can add/delete equipment.
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeModal('equipment-modal')">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dishwasher machines modal -->
+  <div id="dw-settings-modal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>Dishwasher Machines</h2>
+        <button class="modal-close" onclick="closeModal('dw-settings-modal')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+          <input id="dw-new-name" class="search-input" placeholder="New machine name">
+          <button class="btn btn-primary" onclick="addDishwasher()">Add</button>
+        </div>
+        <div class="table-container">
+          <table class="data-table">
+            <thead><tr><th>Machine</th><th>Actions</th></tr></thead>
+            <tbody id="dw-settings-body"></tbody>
+          </table>
+        </div>
+        <div style="margin-top:10px;color:rgba(255,255,255,0.72);font-size:12px;">
+          Admin only (recommended): manage machines list.
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeModal('dw-settings-modal')">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Thermometers modal -->
+  <div id="th-settings-modal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>Thermometers</h2>
+        <button class="modal-close" onclick="closeModal('th-settings-modal')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+          <input id="th-new-name" class="search-input" placeholder="New thermometer name / ID">
+          <button class="btn btn-primary" onclick="addThermometer()">Add</button>
+        </div>
+        <div class="table-container">
+          <table class="data-table">
+            <thead><tr><th>Thermometer</th><th>Actions</th></tr></thead>
+            <tbody id="th-settings-body"></tbody>
+          </table>
+        </div>
+        <div style="margin-top:10px;color:rgba(255,255,255,0.72);font-size:12px;">
+          Admin only (recommended): manage thermometers list.
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeModal('th-settings-modal')">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/pwa.js"></script>
+  <script src="js/notify.js"></script>
+  <script src="js/print.js"></script>
+  <script src="js/download.js"></script>
+  <script src="js/reports.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/include-partials.js"></script>
+  <script src="js/hygiene.js"></script>
+  <script src="js/app.js"></script>
+  <script>window.pageInit = function(){ initHygiene(); };</script>
+</body>
+</html>
+
